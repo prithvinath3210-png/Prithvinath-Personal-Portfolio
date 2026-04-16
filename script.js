@@ -57,20 +57,53 @@ if(contactForm) {
     contactForm.addEventListener('submit', (e) => {
         e.preventDefault();
         
-        // Simple animation to show success
         const btn = contactForm.querySelector('button');
         const originalText = btn.innerHTML;
         
-        btn.innerHTML = 'Sent Successfully! <i class="fas fa-check ml-2"></i>';
-        btn.style.background = 'linear-gradient(135deg, #10b981, #059669)';
+        // Show loading state
+        btn.innerHTML = 'Sending... <i class="fas fa-spinner fa-spin ml-2"></i>';
         
-        // Reset form
-        contactForm.reset();
+        const formData = new FormData(contactForm);
         
-        // Restore button after 3 seconds
-        setTimeout(() => {
+        fetch(contactForm.action, {
+            method: 'POST',
+            mode: 'no-cors',
+            body: formData
+        }).then(() => {
+            // Restore button
             btn.innerHTML = originalText;
-            btn.style.background = ''; // Reverts to CSS default
-        }, 3000);
+            contactForm.reset();
+            
+            // Show Success Modal
+            const modal = document.getElementById('successModal');
+            if(modal) {
+                modal.classList.add('active');
+            }
+        }).catch(err => {
+            btn.innerHTML = 'Error! <i class="fas fa-times ml-2"></i>';
+            btn.style.background = 'linear-gradient(135deg, #ef4444, #dc2626)';
+            
+            setTimeout(() => {
+                btn.innerHTML = originalText;
+                btn.style.background = ''; // Reverts to CSS default
+            }, 3000);
+        });
+    });
+}
+
+// --- Modal Close Logic ---
+const closeModalBtn = document.getElementById('closeModalBtn');
+const successModal = document.getElementById('successModal');
+
+if (closeModalBtn && successModal) {
+    closeModalBtn.addEventListener('click', () => {
+        successModal.classList.remove('active');
+    });
+    
+    // Close modal if clicking outside the modal content
+    successModal.addEventListener('click', (e) => {
+        if (e.target === successModal) {
+            successModal.classList.remove('active');
+        }
     });
 }
